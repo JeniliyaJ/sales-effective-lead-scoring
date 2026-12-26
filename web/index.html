@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeadSort | FicZon lead scoring</title>
+<style>
+:root{--bg:#07131a;--bg2:#0d222c;--fg:#e8f3f1;--mut:#8fb0aa;--line:#1f3d47;--hot:#ff6a2b;--warm:#f6b73c;--cold:#4da3ff;--acc:#2dd4bf;
+--disp:"Trebuchet MS","Segoe UI",system-ui,sans-serif;--body:"Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);overflow-x:hidden}
+a{color:inherit}
+nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;background:linear-gradient(#07131aee,#07131a00)}
+nav b{font-family:var(--disp);font-size:1.25rem;letter-spacing:.04em}nav b i{color:var(--acc);font-style:normal}
+nav div a{margin-left:22px;text-decoration:none;color:var(--mut);font-size:.95rem;transition:.2s}nav div a:hover{color:var(--fg)}
+.hero{position:relative;min-height:100vh;display:grid;align-items:center;padding:110px 5vw 60px}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+.hero .txt{position:relative;max-width:640px;z-index:2}
+.tag{display:inline-block;padding:5px 14px;border:1px solid var(--line);border-radius:99px;color:var(--acc);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;animation:up .8s both}
+h1{font-family:var(--disp);font-size:clamp(2.4rem,6.5vw,4.6rem);line-height:1.04;margin:18px 0;animation:up .8s .15s both}
+h1 .h{color:var(--hot)}h1 .w{color:var(--warm)}h1 .c{color:var(--cold)}
+.lead{color:var(--mut);font-size:1.1rem;line-height:1.6;max-width:520px;animation:up .8s .3s both}
+.cta{display:inline-block;margin-top:28px;padding:14px 30px;border-radius:12px;background:var(--acc);color:#04201c;font-weight:700;text-decoration:none;animation:up .8s .45s both,pulse 2.4s 1.5s infinite}
+@keyframes up{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2dd4bf66}50%{box-shadow:0 0 0 16px #2dd4bf00}}
+.legend{position:absolute;right:5vw;bottom:40px;z-index:2;display:flex;gap:18px;font-size:.85rem;color:var(--mut)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--c)}
+section{padding:90px 5vw;position:relative}
+h2{font-family:var(--disp);font-size:clamp(1.7rem,4vw,2.5rem);margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 36px;max-width:560px;line-height:1.6}
+.reveal{opacity:0;transform:translateY(34px);transition:.9s cubic-bezier(.2,.7,.2,1)}.reveal.in{opacity:1;transform:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:24px}
+.stat .n{font-family:var(--disp);font-size:2.6rem;font-weight:700}.stat p{margin:6px 0 0;color:var(--mut);font-size:.9rem;line-height:1.5}
+.scorer{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
+@media(max-width:860px){.scorer{grid-template-columns:1fr}.legend{display:none}nav div{display:none}}
+form{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{font-size:.78rem;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;display:grid;gap:6px;min-width:0}
+select,input[type=text]{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0a1b23;color:var(--fg);font:inherit;font-size:.95rem;transition:.2s}
+select:focus,input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px #2dd4bf33}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.full{grid-column:1/-1}.chk{display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--fg)}
+button.go{grid-column:1/-1;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#04201c;font-weight:700;font-size:1rem;cursor:pointer;transition:.2s}
+button.go:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.result{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;place-items:center;text-align:center;min-height:380px;transition:.6s;position:relative;overflow:hidden}
+.result .glow{position:absolute;inset:auto -20% -50% -20%;height:70%;border-radius:50%;filter:blur(60px);opacity:0;transition:.8s;background:var(--rc,var(--acc))}
+.result.show .glow{opacity:.35}
+.empty{color:var(--mut)}.empty svg{opacity:.5;animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-10px)}}
+.gauge{position:relative;width:220px;height:130px;margin:0 auto}
+.gauge svg{width:100%;height:100%;overflow:visible}
+.gauge .pct{position:absolute;inset:auto 0 0;font-family:var(--disp);font-size:2.4rem;font-weight:700}
+.badge{display:inline-flex;align-items:center;gap:10px;margin-top:14px;padding:9px 22px;border-radius:99px;font-weight:800;letter-spacing:.1em;color:#07131a;background:var(--rc);animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.icon{width:32px;height:32px;margin-bottom:6px}
+.flame{animation:flick .5s infinite alternate;transform-origin:50% 100%}@keyframes flick{to{transform:scale(1.1,.94) rotate(3deg)}}
+.sun{animation:spin 8s linear infinite;transform-origin:center}@keyframes spin{to{transform:rotate(360deg)}}
+.snow{animation:spin 6s linear infinite;transform-origin:center}
+.act{margin-top:14px;color:var(--mut);line-height:1.5;max-width:300px}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:44px;text-align:center;color:var(--mut);cursor:pointer;transition:.25s;background:var(--bg2)}
+.drop:hover,.drop.over{border-color:var(--acc);color:var(--fg);transform:scale(1.01)}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:26px 0}
+.counts div{background:var(--bg2);border-radius:14px;padding:18px;border-top:4px solid var(--c)}.counts b{font-family:var(--disp);font-size:2.2rem;display:block}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:var(--bg2)}.bar i{display:block;width:0;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.tw{overflow-x:auto;margin-top:22px;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{padding:10px 14px;text-align:left;white-space:nowrap}th{color:var(--mut);background:var(--bg2);font-weight:600}tr+tr td{border-top:1px solid var(--line)}
+.q{padding:3px 12px;border-radius:99px;font-weight:700;font-size:.78rem;color:#07131a}
+.lnk{display:inline-block;margin-top:16px;color:var(--acc);cursor:pointer;background:none;border:0;font:inherit}
+footer{padding:40px 5vw;color:var(--mut);font-size:.85rem;border-top:1px solid var(--line)}
+.err{color:#ff8a8a;margin-top:12px}
+.fe{color:#ff8a8a;font-size:.75rem;text-transform:none;letter-spacing:0;min-height:1em}
+input.bad{border-color:#ff6b6b!important;box-shadow:0 0 0 3px #ff6b6b33!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style></head><body>
+<nav><b>Lead<i>Sort</i></b><div><a href="#score">Score a lead</a><a href="#batch">Score a CSV</a><a href="#about">About</a></div></nav>
+
+<header class="hero"><canvas id="bg"></canvas>
+<div class="txt"><span class="tag">FicZon Inc · Sales Effectiveness</span>
+<h1>Call the <span class="h">Hot</span> leads first. Skip the <span class="c">Cold</span> ones.</h1>
+<p class="lead">Every new lead is scored in a moment and sorted into Hot, Warm or Cold, so agents spend their day on the leads most likely to turn good.</p>
+<a class="cta" href="#score">Score a lead</a></div>
+<div class="legend"><span style="--c:var(--hot)">Hot</span><span style="--c:var(--warm)">Warm</span><span style="--c:var(--cold)">Cold</span></div></header>
+
+<section id="about"><div class="reveal"><h2>Built for precision</h2><p class="sub">Numbers from the held-out test results in the project notebook.</p>
+<div class="stats">
+<div class="stat"><div class="n" data-to="79" data-s="%">0</div><p>of Hot-queue leads turn out good</p></div>
+<div class="stat"><div class="n" data-to="11" data-s="%">0</div><p>of leads land in Hot, a short list for agents</p></div>
+<div class="stat"><div class="n" data-to="90" data-s="%">0</div><p>of good leads sit above the Cold line</p></div>
+<div class="stat"><div class="n" data-to="80" data-s="%">0</div><p>High-potential rate in the top decile</p></div></div></div></section>
+
+<section id="score"><div class="reveal"><h2>Score a lead</h2><p class="sub">Use only what is known when the lead is created.</p>
+<div class="scorer">
+<form id="f"><label>Product<select id="product_id"></select></label><label>Source<select id="source"></select></label>
+<label>Sales agent<select id="sales_agent"></select></label><label>Location<select id="location"></select></label>
+<label>Delivery mode<select id="delivery_mode"></select></label>
+<label>Hour arrived: <span id="hv">11</span><input type="range" id="hour" min="0" max="23" value="11"></label>
+<label>Mobile<input type="text" id="mobile" value="9841234567" inputmode="tel" maxlength="16" autocomplete="off"><span class="fe" id="e_mobile"></span></label><label>Email<input type="text" id="email" value="name@gmail.com" inputmode="email" autocomplete="off"><span class="fe" id="e_email"></span></label>
+<label class="chk full"><input type="checkbox" id="is_weekend"> Arrived on a weekend</label>
+<button class="go" type="submit">Score this lead</button></form>
+<div class="result" id="res"><div class="glow"></div><div id="rin" class="empty">
+<svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><p>Fill the form and score a lead.<br>The result appears here.</p></div></div>
+</div></div></section>
+
+<section id="batch"><div class="reveal"><h2>Score a CSV</h2><p class="sub">Upload the raw FicZon export. Columns: Created, Product_ID, Source, Mobile, EMAIL, Sales_Agent, Location, Delivery_Mode.</p>
+<label class="drop" id="drop" style="display:block">Drop a CSV here or click to choose<input type="file" id="file" accept=".csv" hidden></label>
+<a class="lnk" id="samp" href="/sample_leads.csv" target="_blank">Download a sample file</a>
+<div id="bout"></div></div></section>
+<footer>LeadSort · HistGradientBoosting model · Hot starts at 57%, Warm at 19.5%. Hot finds about 28% of all good leads, so it is accurate rather than exhaustive.</footer>
+
+<script>
+const API=(window.API_URL||'').replace(/\/$/,'');
+const COL={Hot:'#ff6a2b',Warm:'#f6b73c',Cold:'#4da3ff'};
+// ---- hero: leads drift, then sort into three clusters
+const cv=document.getElementById('bg'),cx=cv.getContext('2d');let W,H,P=[];
+function size(){W=cv.width=cv.offsetWidth;H=cv.height=cv.offsetHeight}
+function targets(){const x=W<860?W*.5:W*.74;return{Hot:[x,H*.28],Warm:[x,H*.52],Cold:[x,H*.76]}}
+function init(){size();const T=targets(),k=['Hot','Warm','Cold'],w=[.15,.5,.35];P=[];
+for(let i=0;i<150;i++){const r=Math.random(),q=r<w[0]?'Hot':r<w[0]+w[1]?'Warm':'Cold';
+P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,q,s:2+Math.random()*3.2,ph:Math.random()*6})}}
+let t0=performance.now();
+function frame(now){const T=targets(),t=(now-t0)/1000,mix=Math.min(1,Math.max(0,(t%14-2)/3))*(t%14<10?1:Math.max(0,1-(t%14-10)/2));
+cx.clearRect(0,0,W,H);
+for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+const [tx,ty]=T[p.q],a=Math.atan2(p.y-ty,p.x-tx)+t*.8+p.ph,rad=18+((p.ph*37)%50);
+const gx=tx+Math.cos(a)*rad*1.6,gy=ty+Math.sin(a)*rad*.8;
+const dx=p.x+(gx-p.x)*mix*.08*0,x=p.x*(1-mix)+gx*mix,y=p.y*(1-mix)+gy*mix;
+cx.beginPath();cx.fillStyle=mix>.4?COL[p.q]:'#8fb0aa';cx.globalAlpha=mix>.4?.95:.45;cx.arc(x,y,p.s,0,7);cx.fill()}
+cx.globalAlpha=1;requestAnimationFrame(frame)}
+addEventListener('resize',init);init();requestAnimationFrame(frame);
+// ---- reveal + count up
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');
+e.target.querySelectorAll('[data-to]').forEach(n=>count(n,+n.dataset.to,n.dataset.s));io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(e=>io.observe(e));
+function count(el,to,suf='',dur=1200,dec=0){const s=performance.now();(function f(n){const k=Math.min(1,(n-s)/dur),v=to*(1-Math.pow(1-k,3));el.textContent=v.toFixed(dec)+suf;if(k<1)requestAnimationFrame(f)})(s)}
+// ---- options
+fetch(API+'/metadata').then(r=>r.json()).then(m=>{const o=m.options,map={product_id:'Product_ID',source:'Source',sales_agent:'Sales_Agent',location:'Location',delivery_mode:'Delivery_Mode'};
+for(const id in map){document.getElementById(id).innerHTML=o[map[id]].map(v=>`<option>${v}</option>`).join('')}
+document.getElementById('source').value='Call'});
+document.getElementById('samp').href=API+'/sample_leads.csv';
+document.getElementById('hour').oninput=e=>document.getElementById('hv').textContent=e.target.value;
+// ---- icons
+const ICON={Hot:'<svg class="icon flame" viewBox="0 0 24 24" fill="#07131a"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-10z"/></svg>',
+Warm:'<svg class="icon sun" viewBox="0 0 24 24" fill="none" stroke="#07131a" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="#07131a"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>',
+Cold:'<svg class="icon snow" viewBox="0 0 24 24" fill="none" stroke="#07131a" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg>'};
+// ---- validation
+const PH=/^(?:[6-9]\d{9}|\+\d{11,15})$/,EM=/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+function chk(id,re,msg){const i=document.getElementById(id),v=i.value.trim().replace(/ /g,''),ok=re.test(v);
+i.classList.toggle('bad',!ok);document.getElementById('e_'+id).textContent=ok?'':msg;return ok}
+const vm=()=>chk('mobile',PH,'Enter 10 digits starting with 6, 7, 8 or 9 (or +country code number).'),ve=()=>chk('email',EM,'Enter a valid email, like name@gmail.com.');
+document.getElementById('mobile').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9+ ]/g,'');vm()});
+document.getElementById('email').addEventListener('input',ve);
+// ---- single lead
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const g=i=>document.getElementById(i);if(!(vm()&ve())){(g('mobile').classList.contains('bad')?g('mobile'):g('email')).focus();return}
+const body={product_id:g('product_id').value,source:g('source').value,sales_agent:g('sales_agent').value,location:g('location').value,delivery_mode:g('delivery_mode').value,mobile:g('mobile').value.trim().replace(/ /g,''),email:g('email').value.trim(),hour:+g('hour').value,is_weekend:g('is_weekend').checked};
+const box=g('res'),rin=g('rin');
+try{const r=await fetch(API+'/predict',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(r.status===422){const m=(d.detail&&d.detail[0]&&d.detail[0].msg||'Invalid input').replace('Value error, ','');rin.className='empty';rin.innerHTML=`<p class="err">${m}</p>`;return}if(!r.ok)throw 0;
+const c=COL[d.queue];box.style.setProperty('--rc',c);box.classList.add('show');rin.className='';
+rin.innerHTML=`<div class="gauge"><svg viewBox="0 0 220 120"><path d="M20 110A90 90 0 0 1 200 110" fill="none" stroke="#1f3d47" stroke-width="16" stroke-linecap="round"/>
+<path id="arc" d="M20 110A90 90 0 0 1 200 110" fill="none" stroke="${c}" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray 1.3s cubic-bezier(.2,.7,.2,1)"/></svg><div class="pct" id="pc">0%</div></div>
+<div class="badge">${ICON[d.queue]}${d.queue.toUpperCase()}</div><p class="act">${d.action}</p>`;
+requestAnimationFrame(()=>requestAnimationFrame(()=>{g('arc').setAttribute('stroke-dasharray',`${Math.max(1,d.score*100)} 100`);count(g('pc'),d.score*100,'%',1300)}))
+}catch{rin.className='empty';rin.innerHTML='<p class="err">Could not reach the scoring API. Start it and try again.</p>'}};
+// ---- csv
+const drop=document.getElementById('drop'),file=document.getElementById('file');
+['dragover','dragenter'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(v=>drop.addEventListener(v,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files[0])up(e.dataTransfer.files[0])});file.onchange=()=>file.files[0]&&up(file.files[0]);
+async function up(f){const out=document.getElementById('bout');out.innerHTML='<p class="sub">Scoring...</p>';const fd=new FormData();fd.append('file',f);
+const r=await fetch(API+'/predict/csv',{method:'POST',body:fd}),d=await r.json();if(!r.ok){out.innerHTML=`<p class="err">${d.detail||'Upload failed'}</p>`;return}
+const n=d.n,c=d.counts;
+out.innerHTML=`<div class="counts">${['Hot','Warm','Cold'].map(k=>`<div style="--c:${COL[k]}"><b data-to="${c[k]}">0</b>${k} · ${(c[k]/n*100).toFixed(0)}%</div>`).join('')}<div style="--c:#2dd4bf"><b data-to="${n}">0</b>Scored</div></div>
+<div class="bar">${['Hot','Warm','Cold'].map(k=>`<i data-w="${c[k]/n*100}" style="background:${COL[k]}"></i>`).join('')}</div>
+<div class="tw"><table><thead><tr><th>Queue</th><th>Score</th><th>Product</th><th>Source</th><th>Agent</th><th>Location</th></tr></thead><tbody>${d.rows.slice(0,15).map(r=>`<tr><td><span class="q" style="background:${COL[r.Queue]}">${r.Queue}</span></td><td>${(r.Score*100).toFixed(1)}%</td><td>${r.Product_ID||'-'}</td><td>${r.Source}</td><td>${r.Sales_Agent}</td><td>${r.Location||'-'}</td></tr>`).join('')}</tbody></table></div>
+<p class="sub" style="margin-top:12px">Top 15 of ${n} leads, highest score first.</p>`;
+out.querySelectorAll('[data-to]').forEach(x=>count(x,+x.dataset.to));
+requestAnimationFrame(()=>requestAnimationFrame(()=>out.querySelectorAll('.bar i').forEach(i=>i.style.width=i.dataset.w+'%')))}
+// ---- in-page links (needed inside the Streamlit iframe, where plain #links break)
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+const t=document.querySelector(a.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'})}}));
+</script></body></html>
