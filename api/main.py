@@ -14,7 +14,10 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
-from features import FEATURES, build_row, queue_for
+try:
+    from .features import FEATURES, build_row, queue_for
+except ImportError:
+    from api.features import FEATURES, build_row, queue_for
 
 ROOT = Path(__file__).resolve().parent.parent
 ART = joblib.load(ROOT / "model" / "Lead_Classifier_Model.joblib")
