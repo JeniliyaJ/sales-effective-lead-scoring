@@ -1,6 +1,6 @@
 # FicZon Lead Scoring App (FastAPI + Streamlit)
 
-🚀 **Live App:** https://ficzon-lead-scoring.streamlit.app
+🚀 **Live App:**  https://sales-effective-lead-scoring-1.onrender.com
 
 Scores sales leads as **Hot / Warm / Cold** using the `HistGradientBoosting` machine learning model built for the **Sales Effectiveness** project.
 
